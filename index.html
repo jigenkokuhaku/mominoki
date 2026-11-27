@@ -13,6 +13,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #ui,#done{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;max-height:45vh;overflow-y:auto}
 .g{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+select{color-scheme:dark}option{background:#16224a;color:#f4efe4}
 button,select{font:inherit;font-size:14px;color:var(--ink);background:#1b2a58;border:1px solid var(--line);border-radius:10px;padding:7px 12px}
 button.on,select.on{background:var(--acc);color:#2a1d00;border-color:var(--acc)}
 input[type=color]{width:38px;height:32px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
@@ -26,7 +27,7 @@ button:active{transform:scale(.94)}
 #tools button{flex:0 0 auto;white-space:nowrap}
 button.on,select.on{background:linear-gradient(135deg,#ffe08a,#ffb347);color:#2a1d00;border-color:transparent;box-shadow:0 0 14px rgba(255,200,90,.45)}
 #more{background:rgba(255,255,255,.16)}
-#acts{width:100%;justify-content:center;gap:10px}#acts button{flex:1 1 0;max-width:200px}#acts #snd,#acts #bgmb{flex:0 0 auto;max-width:none;padding:6px 14px}
+#acts{width:100%;justify-content:center;gap:10px}#acts button{flex:1 1 0;max-width:200px}#acts #snd,#acts #bgmb,#acts #snowb{flex:0 0 auto;max-width:none;padding:6px 14px}
 #done{flex-wrap:wrap}#done button{flex:1 1 auto}
 #ui:not(.open)>.g:not(#tools):not(#acts):not(#fbox):not(#bulbbox){display:none}
 #msg{top:calc(12px + env(safe-area-inset-top,0px));display:flex;justify-content:center;padding:0 14px}
@@ -49,9 +50,9 @@ button.on,select.on{background:linear-gradient(135deg,#ffe08a,#ffb347);color:#2a
 <div id="credit">♪ O Tannenbaum / matthewmikemusic (Pixabay)</div>
 <div id="msg">ツールを選んでツリーをタップ。飾りをタップすると選べて、大きさを変えられるよ</div>
 <div id="ui">
-  <div class="g" id="acts"><button id="shot">📷 スクショ</button><button id="finish" class="on">🎄 完成</button><button id="snd" title="効果音">🔊</button><button id="bgmb" title="BGM">🎵</button></div>
+  <div class="g" id="acts"><button id="shot">📷 スクショ</button><button id="finish" class="on">🎄 完成</button><button id="snd" title="効果音">🔊</button><button id="bgmb" title="BGM">🎵</button><button id="snowb" class="on" title="雪">❄</button></div>
   <div class="g" id="tools">
-    <button id="more">⚙ 設定</button>
+    <button id="more">🎁 飾りを選ぶ</button>
     <button data-t="ball" class="on">玉</button>
     <button data-t="star">星</button>
     <button data-t="bulb">電球</button>
@@ -74,7 +75,7 @@ button.on,select.on{background:linear-gradient(135deg,#ffe08a,#ffb347);color:#2a
     切り抜き<input type="range" id="tol" min="0" max="200" value="70">
   </div>
 </div>
-<div id="done" style="display:none"><div class="g">背景<select id="bgsel"><option value="cabin">山小屋（星空・雪）</option><option value="diorama" selected>冬の夜のジオラマ</option><option value="forest">雪と山と木だけ</option><option value="custom">オリジナル（あとで追加）</option></select></div><button id="shot2">スクショ保存</button><button id="rec">回転ムービー保存</button><button id="xpost">Xに投稿</button><button id="back">編集に戻る</button></div>
+<div id="done" style="display:none"><div class="g">背景<select id="bgsel"><option value="cabin">山小屋（星空・雪）</option><option value="diorama" selected>冬の夜のジオラマ</option><option value="forest">雪と山と木だけ</option><option value="custom">オリジナル（単色・合成用）</option></select></div><div class="g" id="solidbox" style="display:none">色<input type="color" id="bgcol" value="#00ff00"><button class="sw" data-c="#00ff00" style="background:#00ff00;min-width:34px;padding:0"></button><button class="sw" data-c="#0000ff" style="background:#0000ff;min-width:34px;padding:0"></button><button class="sw" data-c="#ff0000" style="background:#ff0000;min-width:34px;padding:0"></button><button class="sw" data-c="#000000" style="background:#000;min-width:34px;padding:0"></button><button class="sw" data-c="#ffffff" style="background:#fff;min-width:34px;padding:0"></button></div><button id="shot2">スクショ保存</button><button id="snowb2" class="on" title="雪">❄ 雪</button><button id="rec">回転ムービー保存</button><button id="xpost">Xに投稿</button><button id="back">編集に戻る</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -516,7 +517,9 @@ loadModel('diorama',function(o){var g=new THREE.Group();g.add(o.clone(true));g.s
 var NF=450,fpos=new Float32Array(NF*3),fv=[];
 for(var i=0;i<NF;i++){fpos[i*3]=Math.random()*40-20;fpos[i*3+1]=Math.random()*12;fpos[i*3+2]=Math.random()*26-16;fv.push(.5+Math.random()*.8);}
 var fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(fpos,3));
-var flakes=new THREE.Points(fg,new THREE.PointsMaterial({color:0xffffff,size:.13,fog:false}));flakes.visible=false;flakes.frustumCulled=false;S.add(flakes);
+var flakes=new THREE.Points(fg,new THREE.PointsMaterial({color:0xffffff,size:.13,fog:false}));var snowOn=true;flakes.visible=true;flakes.frustumCulled=false;S.add(flakes);
+function setSnow(v){snowOn=v;flakes.visible=v;['snowb','snowb2'].forEach(function(id){var b=document.getElementById(id);if(b)b.classList.toggle('on',v);});}
+document.getElementById('snowb').onclick=function(){setSnow(!snowOn);};document.getElementById('snowb2').onclick=function(){setSnow(!snowOn);};
 function fall(dt,t){
   if(!flakes.visible)return;
   for(var i=0;i<NF;i++){var y=fpos[i*3+1]-fv[i]*dt;if(y<-.2)y+=12;fpos[i*3+1]=y;fpos[i*3]+=Math.sin(t*.8+i)*dt*.25;}
@@ -524,10 +527,14 @@ function fall(dt,t){
   var d=BG.userData.doll;if(d)d.position.y=-.2+Math.abs(Math.sin(t*2))*.04;
 }
 var bgMode='diorama';
-function applyBG(){gMtn.visible=gPine.visible=gMound.visible=bgMode==='cabin'||bgMode==='forest';gDio.visible=bgMode==='diorama';gHome.visible=bgMode==='cabin';gForest.visible=bgMode==='forest';gCustom.visible=bgMode==='custom';}
+var baseBg=S.background,solidCol=new THREE.Color(0x00ff00);
+function applyBG(){var sol=bgMode==='custom'&&finished;S.background=sol?solidCol:baseBg;snow.visible=!sol;document.getElementById('solidbox').style.display=sol?'flex':'none';gMtn.visible=gPine.visible=gMound.visible=bgMode==='cabin'||bgMode==='forest';gDio.visible=bgMode==='diorama';gHome.visible=bgMode==='cabin';gForest.visible=bgMode==='forest';gCustom.visible=bgMode==='custom';}
+function setSolid(c){document.getElementById('bgcol').value=c;solidCol.set(c);}
+document.getElementById('bgcol').oninput=function(){solidCol.set(this.value);};
+document.querySelectorAll('.sw').forEach(function(b){b.onclick=function(){setSolid(b.getAttribute('data-c'));};});
 document.getElementById('bgsel').onchange=function(){bgMode=this.value;applyBG();if(finished&&bgMode==='cabin')loadScenery();if(finished&&bgMode==='diorama')loadDio();};
 function setScenery(on){
-  if(on&&bgMode==='cabin')loadScenery();if(on&&bgMode==='diorama')loadDio();BG.visible=on;applyBG();flakes.visible=on;snow.scale.setScalar(on?4:1);
+  if(on&&bgMode==='cabin')loadScenery();if(on&&bgMode==='diorama')loadDio();BG.visible=on;applyBG();flakes.visible=snowOn;snow.scale.setScalar(on?4:1);
   S.fog.near=on?16:10;S.fog.far=on?70:22;cam.far=120;cam.updateProjectionMatrix();
 }
 
