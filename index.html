@@ -77,6 +77,7 @@ button.on,select.on{background:linear-gradient(135deg,#ffe08a,#ffb347);color:#2a
 <script>
 (function(){
 var cv=document.getElementById('c');
+addEventListener('error',function(e){var m=document.getElementById('msg');if(m)m.textContent='エラー: '+e.message;});
 var R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,matchMedia("(pointer:coarse)").matches?1.25:1.5));
 var S=new THREE.Scene();S.background=new THREE.Color(0x0d1630);S.fog=new THREE.Fog(0x0d1630,10,22);
@@ -328,7 +329,7 @@ function shot(){
 }
 document.getElementById('shot').onclick=shot;document.getElementById('shot2').onclick=shot;
 document.getElementById('del').onclick=function(){if(!sel)return;var i=placed.indexOf(sel);if(i>=0)placed.splice(i,1);tree.remove(sel);deselect();};
-document.getElementById('finish').onclick=function(){finished=true;setScenery(true);deselect();uiEl.style.display='none';doneEl.style.display='flex';say('完成！ゆっくり回るよ');};
+document.getElementById('finish').onclick=function(){finished=true;uiEl.style.display='none';doneEl.style.display='flex';say('完成！ゆっくり回るよ');try{deselect();setScenery(true);}catch(e){say('エラー: '+e.message);}};
 document.getElementById('back').onclick=function(){if(rec)return;finished=false;setScenery(false);doneEl.style.display='none';uiEl.style.display='flex';say('編集に戻ったよ');};
 document.getElementById('xpost').onclick=function(){window.open('https://x.com/intent/post?text='+encodeURIComponent('ツリー作ったよ🎄 もみの木飾ろう')+'&url='+encodeURIComponent(location.href.split('#')[0]),'_blank');};
 document.getElementById('rec').onclick=function(){
