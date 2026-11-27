@@ -167,7 +167,7 @@ var ms=document.getElementById('msel'),tp=document.getElementById('tp');
 })();
 ms.onchange=function(){if(this.value)setTool('m:'+this.value);};
 /* てっぺんの飾り */
-var topM=null,TOPS={star:['startopper',.62],bow:['bow',.72],angel:['angel',.7]};
+var topM=null,TOPS={star:['startopper',.62,4.1],bow:['bow',.72,4.4,1],angel:['angel',.7,4.08]}; /* [モデル,大きさ,高さ(下端。リボンだけ結び目の中心),リボン印] */
 function setTopper(k){
   if(topM){tree.remove(topM);topM=null;}
   if(k==='simple'||!TOPS[k]){top.visible=true;return;}
@@ -176,7 +176,7 @@ function setTopper(k){
     if(tp.value!==k)return;
     if(topM){tree.remove(topM);topM=null;}
     var g=new THREE.Group();g.add(src.clone(true));g.scale.setScalar(TOPS[k][1]);
-    g.position.y=0;var bb=new THREE.Box3().setFromObject(g);g.position.y=4.34-bb.min.y;
+    g.position.y=0;var bb=new THREE.Box3().setFromObject(g);g.position.y=TOPS[k][3]?TOPS[k][2]-(bb.min.y+bb.max.y)/2:TOPS[k][2]-bb.min.y;
     topM=g;tree.add(g);
   },function(){if(tp.value===k)top.visible=true;});
 }
