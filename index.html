@@ -105,6 +105,7 @@ body.fin .side{display:none}
     <button data-t="star">星</button>
     <button data-t="bulb">電球</button>
     <button data-t="tinsel">モール</button>
+    <button data-t="cotton">☁ 綿</button>
     <button data-t="photo">写真</button>
     <button data-t="m:merry">✨ メリクリ</button>
     <button id="fine">詳細移動</button>
@@ -293,6 +294,8 @@ function makeOrn(local,out){
     o=new THREE.Mesh(bg,new THREE.MeshPhongMaterial({color:oc.value,shininess:100,specular:0xffffff}));
   }else if(tool==='bulb'){
     o=makeBulb();
+  }else if(tool==='cotton'){
+    o=makeCotton();
   }else if(tool==='tinsel'){
     o=new THREE.Group();
   }else if(tool==='ginger'){
@@ -320,13 +323,30 @@ function makeOrn(local,out){
 }
 
 /* put / bulbs / tinsel */
-var OFF={photo:.12,ginger:.24,bulb:.05};
+var OFF={photo:.12,ginger:.24,bulb:.05,cotton:.04};
 function putLocal(o,p){
   var k=o.userData.k,s=o.scale.x/o.userData.b;
   if(k==='tinsel'){buildTinsel(o,p.y);o.position.set(0,p.y,0);return;}
   var out=new THREE.Vector3(p.x,.35,p.z).normalize();
   o.position.copy(p).addScaledVector(out,(OFF[k]||.1)*s);
   o.rotation.set(0,Math.atan2(out.x,out.z),0,'YXZ');o.userData.bp=o.position.clone();o.userData.br=o.rotation.y;o.userData.adj={fx:0,fy:0,fd:0,fr:0,ft:0};if(o===sel)syncFine();
+}
+/* 綿：中心はこく、外側は透けるふわふわ（ぼかした円を重ねる） */
+var cotTex=null;
+function makeCotton(){
+  if(!cotTex){
+    var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d');
+    var g=x.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,'rgba(248,251,255,1)');g.addColorStop(.35,'rgba(244,248,255,.82)');g.addColorStop(.7,'rgba(240,246,255,.28)');g.addColorStop(1,'rgba(240,246,255,0)');
+    x.fillStyle=g;x.fillRect(0,0,128,128);cotTex=new THREE.CanvasTexture(c);
+  }
+  var gr=new THREE.Group(),n=14,i;
+  for(i=0;i<n;i++){
+    var m=new THREE.SpriteMaterial({map:cotTex,transparent:true,depthWrite:false,opacity:.55+Math.random()*.4,rotation:Math.random()*6.283});
+    var sp=new THREE.Sprite(m),a=Math.random()*6.283,r=Math.random()*.26*(i?1:0),sc=.32+Math.random()*.28;
+    sp.position.set(Math.cos(a)*r,(Math.random()-.5)*.14,Math.sin(a)*r*.6);sp.scale.set(sc,sc,1);gr.add(sp);
+  }
+  return gr;
 }
 var bshapes={};
 function shp(k){var s=new THREE.Shape(),i;
@@ -463,6 +483,7 @@ var btns=document.querySelectorAll('#tools [data-t]');
 function setTool(t){tool=t;btns.forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
   var isM=t.indexOf('m:')===0,isG=t==='ginger';ms.value=isM?t.slice(2):(isG?'ginger':'');ms.classList.toggle('on',isM||isG);if(isM){var kk=t.slice(2);if(MD[kk]&&MD[kk].obj)loadModel(kk);else{say(MDEF[kk].l+'を読み込み中…ちょっと待ってね');loadModel(kk,function(){if(tool===t)say('ツリーをタップして飾ろう');});}}
   document.getElementById('bulbbox').style.display=t==='bulb'?'flex':'none';
+  if(t==='cotton')say('綿は枝にふわっと置けるよ。大きさも変えられるよ');
   if(t==='bulb')say('電球は「飾りの色」の色で置くよ。かたちは下のメニューで選べるよ');}
 btns.forEach(function(b){b.onclick=function(){sfx('tick');setTool(b.dataset.t);};});
 document.getElementById('undo').onclick=function(){var o=placed.pop();if(o){sfx('del');tree.remove(o);if(o===sel)deselect();}};
