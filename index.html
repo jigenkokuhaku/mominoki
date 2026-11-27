@@ -26,7 +26,6 @@ input[type=range]{width:90px}
   <div class="g" id="tools">
     <button data-t="ball" class="on">玉</button>
     <button data-t="star">星</button>
-    <button data-t="ginger">ジンジャー</button>
     <button data-t="bulb">電球</button>
     <button data-t="tinsel">モール</button>
     <button data-t="photo">写真</button>
@@ -42,15 +41,13 @@ input[type=range]{width:90px}
   <div class="g">てっぺん<select id="tp"><option value="star">金の星</option><option value="bow">赤いリボン</option><option value="angel">天使</option><option value="simple">シンプル星</option></select></div>
   <div class="g">大きさ<input type="range" id="sz" min=".4" max="3" step=".05" value="1"></div>
   <div class="g" id="fbox" style="display:none;flex-wrap:wrap">左右<input type="range" id="fx" min="-1" max="1" step=".02" value="0">上下<input type="range" id="fy" min="-1" max="1" step=".02" value="0">奥行き<input type="range" id="fd" min="-1" max="1" step=".02" value="0">回転<input type="range" id="fr" min="-180" max="180" step="1" value="0">傾き<input type="range" id="ft" min="-90" max="90" step="1" value="0"></div>
-  <div class="g">ライト
-    <select id="lm"><option value="rainbow">カラフル</option><option value="single">単色</option></select>
-    <input type="color" id="lc" value="#ffd24a"><select id="bs"><option value="ball">電球は丸</option><option value="star">電球は星</option><option value="heart">電球はハート</option></select><label><input type="checkbox" id="strand" checked>紐ライト</label>
-  </div>
+  <div class="g" id="bulbbox" style="display:none">電球のかたち<select id="bs"><option value="ball">丸</option><option value="star">星</option><option value="heart">ハート</option></select></div>
+  <div class="g"><label><input type="checkbox" id="strand" checked>紐ライト</label><select id="lm"><option value="rainbow">カラフル</option><option value="single">単色</option></select><input type="color" id="lc" value="#ffd24a"></div>
   <div class="g">写真<input type="file" id="file" accept="image/*">
     切り抜き<input type="range" id="tol" min="0" max="200" value="70">
   </div>
 </div>
-<div id="done" style="display:none"><button id="shot2">スクショ保存</button><button id="rec">回転ムービー保存</button><button id="xpost">Xに投稿</button><button id="back">編集に戻る</button></div>
+<div id="done" style="display:none"><div class="g">背景<select id="bgsel"><option value="cabin">山小屋（星空・雪）</option><option value="forest">雪と山と木だけ</option><option value="custom">オリジナル（あとで追加）</option></select></div><button id="shot2">スクショ保存</button><button id="rec">回転ムービー保存</button><button id="xpost">Xに投稿</button><button id="back">編集に戻る</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -163,9 +160,10 @@ function loadModel(key,ok,ng){
 var ms=document.getElementById('msel'),tp=document.getElementById('tp');
 (function(){
   var o=document.createElement('option');o.value='';o.textContent='えらぶ…';ms.appendChild(o);
+  var og=document.createElement('option');og.value='ginger';og.textContent='ジンジャー人形';ms.appendChild(og);
   Object.keys(MDEF).forEach(function(k){var op=document.createElement('option');op.value=k;op.textContent=MDEF[k].l;ms.appendChild(op);});
 })();
-ms.onchange=function(){if(this.value)setTool('m:'+this.value);};
+ms.onchange=function(){if(this.value)setTool(this.value==='ginger'?'ginger':'m:'+this.value);};
 /* てっぺんの飾り */
 var topM=null,TOPS={star:['startopper',.62,4.31],bow:['bow',.72,4.34,1],angel:['angel',.7,4.2]}; /* [モデル,大きさ,高さ(下端。リボンだけ結び目の中心),リボン印] */
 function setTopper(k){
@@ -238,7 +236,7 @@ function shp(k){var s=new THREE.Shape(),i;
 function makeBulb(){
   var k=document.getElementById('bs').value,c=new THREE.Color();
   var geo=bshapes[k]||(bshapes[k]=k==='ball'?new THREE.SphereGeometry(.07,12,12):shp(k));
-  if(lm.value==='rainbow')c.setHSL(Math.random(),.9,.58);else c.set(lc.value);
+  c.set(oc.value);
   var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c.clone()}));
   bulbs.push({m:m,base:c,i:Math.random()*9});return m;
 }
@@ -359,7 +357,9 @@ szEl.oninput=function(){sz=+szEl.value;if(sel)sel.scale.setScalar(sel.userData.b
 /* UI */
 var btns=document.querySelectorAll('#tools [data-t]');
 function setTool(t){tool=t;btns.forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
-  var isM=t.indexOf('m:')===0;ms.value=isM?t.slice(2):'';ms.classList.toggle('on',isM);if(isM)loadModel(t.slice(2));}
+  var isM=t.indexOf('m:')===0,isG=t==='ginger';ms.value=isM?t.slice(2):(isG?'ginger':'');ms.classList.toggle('on',isM||isG);if(isM)loadModel(t.slice(2));
+  document.getElementById('bulbbox').style.display=t==='bulb'?'flex':'none';
+  if(t==='bulb')say('電球は「飾りの色」の色で置くよ。かたちは下のメニューで選べるよ');}
 btns.forEach(function(b){b.onclick=function(){setTool(b.dataset.t);};});
 document.getElementById('undo').onclick=function(){var o=placed.pop();if(o){tree.remove(o);if(o===sel)deselect();}};
 document.getElementById('clear').onclick=function(){placed.forEach(function(o){tree.remove(o);});placed=[];deselect();};
@@ -392,14 +392,18 @@ addEventListener('resize',resize);resize();
 
 /* ===== 冬の山小屋の背景(完成したときだけ表示) ===== */
 var BG=new THREE.Group();BG.visible=false;S.add(BG);
+var gMtn=new THREE.Group(),gHome=new THREE.Group(),gPine=new THREE.Group(),gMound=new THREE.Group(),gForest=new THREE.Group(),gCustom=new THREE.Group(),cur=BG;
+[gMtn,gHome,gPine,gMound,gForest,gCustom].forEach(function(g){BG.add(g);});
 function LM(c,e){return new THREE.MeshLambertMaterial({color:c,flatShading:true,emissive:e||0x000000});}
-function add(g,m,x,y,z,o){var q=new THREE.Mesh(g,m);q.position.set(x,y,z);if(o)for(var k in o)q.rotation[k]=o[k];BG.add(q);return q;}
+function add(g,m,x,y,z,o){var q=new THREE.Mesh(g,m);q.position.set(x,y,z);if(o)for(var k in o)q.rotation[k]=o[k];cur.add(q);return q;}
 /* 山 */
+cur=gMtn;
 [[-16,-34,13,17],[2,-40,16,21],[20,-33,12,15],[-34,-26,10,13]].forEach(function(m){
   add(new THREE.ConeGeometry(m[2],m[3],6),LM(0x6f86b8),m[0],m[3]/2-.2,m[1]);
   add(new THREE.ConeGeometry(m[2]*.42,m[3]*.42,6),LM(0xf2f6ff),m[0],m[3]*.79-.2,m[1]);
 });
 /* 小屋 */
+cur=gHome;
 var CX=-5.6,CZ=-7.5,wood=LM(0x8a5a3c),snowM=LM(0xf4f8ff);
 add(new THREE.BoxGeometry(4,2.4,3.2),wood,CX,1,CZ);
 for(var i=0;i<5;i++)add(new THREE.BoxGeometry(4.1,.08,3.3),LM(0x6e452c),CX,.2+i*.46,CZ);
@@ -415,6 +419,7 @@ add(new THREE.BoxGeometry(.9,.8,.1),win,CX+1.1,1.2,CZ+1.65);
 add(new THREE.BoxGeometry(.9,.8,.1),win,CX-1.45,1.4,CZ+1.65);
 add(new THREE.BoxGeometry(1.1,.12,.2),snowM,CX+1.1,.74,CZ+1.7);
 /* 小さなモミの木 */
+cur=gPine;
 function pine(x,z,s){
   add(new THREE.CylinderGeometry(.12*s,.15*s,.5*s,6),wood,x,.05+.25*s,z);
   for(var i=0;i<3;i++){var r=(1-i*.27)*.8*s;
@@ -423,34 +428,43 @@ function pine(x,z,s){
 }
 [[-9.5,-6,1.5],[-8.5,-10,1.2],[-2.2,-9.5,1.3],[1.5,-13,1.8],[6,-9,1.4],[8.6,-5,1.7],[-11,-3,1.3],[10.5,-11,1.5]].forEach(function(t){pine(t[0],t[1],t[2]);});
 /* 雪のこんもり */
+cur=gMound;
 [[-3.2,-4.5,.9],[4,-6,1.2],[-1,-12,1.6],[7,-3.5,.8]].forEach(function(m){
   var q=add(new THREE.SphereGeometry(1,16,10),snowM,m[0],-.2,m[1]);q.scale.set(m[2]*1.6,m[2]*.5,m[2]);
 });
+/* 「雪と山と木だけ」のときだけ出す木（小屋のあった場所） */
+cur=gForest;
+[[-5.6,-7.5,1.7],[-6.8,-4.6,1.2],[-3.9,-9,1.4],[-7.6,-8.4,1.5]].forEach(function(t){pine(t[0],t[1],t[2]);});
+/* ★オリジナル背景はここ：cur=gCustom; にして add(...) で足していく */
+cur=gCustom;
 /* 3D素材(人形・プレゼント・ヒイラギ) */
 var scenLoaded=false;function loadScenery(){if(scenLoaded)return;scenLoaded=true;
 loadModel('doll',function(o){
-  var g=new THREE.Group();g.add(o);g.scale.setScalar(1.5);g.position.set(3.1,-.2,2.6);g.rotation.y=-.5;BG.add(g);BG.userData.doll=g;
+  var g=new THREE.Group();g.add(o);g.scale.setScalar(1.5);g.position.set(3.1,-.2,2.6);g.rotation.y=-.5;gHome.add(g);BG.userData.doll=g;
 });
 loadModel('giftgreen',function(o){
-  var g=new THREE.Group();g.add(o.clone(true));g.scale.setScalar(.7);g.position.set(-2.7,-.2+.499*.7,2.4);g.rotation.y=.5;BG.add(g);
+  var g=new THREE.Group();g.add(o.clone(true));g.scale.setScalar(.7);g.position.set(-2.7,-.2+.499*.7,2.4);g.rotation.y=.5;gHome.add(g);
 });
 loadModel('holly',function(o){
-  var g=new THREE.Group();g.add(o.clone(true));g.scale.setScalar(1.1);g.position.set(CX-.7,1.5,CZ+1.78);BG.add(g);
+  var g=new THREE.Group();g.add(o.clone(true));g.scale.setScalar(1.1);g.position.set(CX-.7,1.5,CZ+1.78);gHome.add(g);
 });
 }
 /* ふる雪 */
-var NF=450,fp=new Float32Array(NF*3),fv=[];
-for(var i=0;i<NF;i++){fp[i*3]=Math.random()*40-20;fp[i*3+1]=Math.random()*12;fp[i*3+2]=Math.random()*26-16;fv.push(.5+Math.random()*.8);}
-var fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(fp,3));
+var NF=450,fpos=new Float32Array(NF*3),fv=[];
+for(var i=0;i<NF;i++){fpos[i*3]=Math.random()*40-20;fpos[i*3+1]=Math.random()*12;fpos[i*3+2]=Math.random()*26-16;fv.push(.5+Math.random()*.8);}
+var fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(fpos,3));
 var flakes=new THREE.Points(fg,new THREE.PointsMaterial({color:0xffffff,size:.13,fog:false}));flakes.visible=false;flakes.frustumCulled=false;S.add(flakes);
 function fall(dt,t){
   if(!flakes.visible)return;
-  for(var i=0;i<NF;i++){var y=fp[i*3+1]-fv[i]*dt;if(y<-.2)y+=12;fp[i*3+1]=y;fp[i*3]+=Math.sin(t*.8+i)*dt*.25;}
+  for(var i=0;i<NF;i++){var y=fpos[i*3+1]-fv[i]*dt;if(y<-.2)y+=12;fpos[i*3+1]=y;fpos[i*3]+=Math.sin(t*.8+i)*dt*.25;}
   fg.attributes.position.needsUpdate=true;
   var d=BG.userData.doll;if(d)d.position.y=-.2+Math.abs(Math.sin(t*2))*.04;
 }
+var bgMode='cabin';
+function applyBG(){gMtn.visible=gPine.visible=gMound.visible=bgMode!=='custom';gHome.visible=bgMode==='cabin';gForest.visible=bgMode==='forest';gCustom.visible=bgMode==='custom';}
+document.getElementById('bgsel').onchange=function(){bgMode=this.value;applyBG();if(finished&&bgMode==='cabin')loadScenery();};
 function setScenery(on){
-  if(on)loadScenery();BG.visible=on;flakes.visible=on;snow.scale.setScalar(on?4:1);
+  if(on&&bgMode==='cabin')loadScenery();BG.visible=on;applyBG();flakes.visible=on;snow.scale.setScalar(on?4:1);
   S.fog.near=on?16:10;S.fog.far=on?70:22;cam.far=120;cam.updateProjectionMatrix();
 }
 
