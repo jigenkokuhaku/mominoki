@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ツリーかざり</title>
@@ -17,18 +18,41 @@ button.on,select.on{background:var(--acc);color:#2a1d00;border-color:var(--acc)}
 input[type=color]{width:38px;height:32px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
 input[type=range]{width:90px}
 #msg{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;font-size:14px;color:var(--acc);pointer-events:none}
+
+#ui,#done{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border:1px solid rgba(255,255,255,.14);border-radius:22px;background:rgba(12,20,46,.72);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 32px rgba(0,0,0,.4);padding:10px 12px;max-height:46vh;max-width:760px;margin:0 auto;-webkit-overflow-scrolling:touch}
+#tools{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding:2px 0}#tools::-webkit-scrollbar{display:none}
+button,select{min-height:40px;border-radius:999px;padding:6px 15px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);transition:transform .12s,background .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active{transform:scale(.94)}
+#tools button{flex:0 0 auto;white-space:nowrap}
+button.on,select.on{background:linear-gradient(135deg,#ffe08a,#ffb347);color:#2a1d00;border-color:transparent;box-shadow:0 0 14px rgba(255,200,90,.45)}
+#more{background:rgba(255,255,255,.16)}
+#ui:not(.open)>.g:not(#tools):not(#fbox):not(#bulbbox){display:none}
+#msg{top:calc(12px + env(safe-area-inset-top,0px));display:flex;justify-content:center;padding:0 14px}
+#msg:empty{display:none}
+#msg:not(:empty){width:max-content;max-width:calc(100% - 28px);margin:0 auto;background:rgba(12,20,46,.68);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,207,92,.35);border-radius:999px;padding:8px 16px;font-size:13px;line-height:1.5}
+#load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1b2b5e,#0d1630);transition:opacity .5s}
+#load.hide{opacity:0;pointer-events:none}
+#load p{margin:0;color:var(--acc);font-weight:700;letter-spacing:.05em}
+#load .bar{width:min(240px,60vw);height:6px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
+#load .bar i{display:block;height:100%;width:8%;background:linear-gradient(90deg,#ffe08a,#ffb347);transition:width .3s}
+#load .ring{width:38px;height:38px;border:3px solid rgba(255,255,255,.18);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:600px){#ui,#done{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));border-radius:18px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="load"><div class="ring"></div><p>ヒイラギを読み込み中…ちょっと待ってね</p><div class="bar"><i id="lb"></i></div></div>
 <div id="msg">ツールを選んでツリーをタップ。飾りをタップすると選べて、大きさを変えられるよ</div>
 <div id="ui">
   <div class="g" id="tools">
+    <button id="more">⚙ 設定</button>
     <button data-t="ball" class="on">玉</button>
     <button data-t="star">星</button>
     <button data-t="bulb">電球</button>
     <button data-t="tinsel">モール</button>
     <button data-t="photo">写真</button>
+    <button data-t="m:merry">✨ メリクリ</button>
     <button id="fine">詳細移動</button>
     <button id="del">選んだものを消す</button>
     <button id="undo">1つ戻す</button>
@@ -47,14 +71,14 @@ input[type=range]{width:90px}
     切り抜き<input type="range" id="tol" min="0" max="200" value="70">
   </div>
 </div>
-<div id="done" style="display:none"><div class="g">背景<select id="bgsel"><option value="cabin">山小屋（星空・雪）</option><option value="forest">雪と山と木だけ</option><option value="custom">オリジナル（あとで追加）</option></select></div><button id="shot2">スクショ保存</button><button id="rec">回転ムービー保存</button><button id="xpost">Xに投稿</button><button id="back">編集に戻る</button></div>
+<div id="done" style="display:none"><div class="g">背景<select id="bgsel"><option value="cabin">山小屋（星空・雪）</option><option value="diorama" selected>冬の夜のジオラマ</option><option value="forest">雪と山と木だけ</option><option value="custom">オリジナル（あとで追加）</option></select></div><button id="shot2">スクショ保存</button><button id="rec">回転ムービー保存</button><button id="xpost">Xに投稿</button><button id="back">編集に戻る</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
 var cv=document.getElementById('c');
 var R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+R.setPixelRatio(Math.min(devicePixelRatio,matchMedia("(pointer:coarse)").matches?1.25:1.5));
 var S=new THREE.Scene();S.background=new THREE.Color(0x0d1630);S.fog=new THREE.Fog(0x0d1630,10,22);
 var cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.set(0,2.7,8);cam.lookAt(0,2,0);
 S.add(new THREE.HemisphereLight(0xbcd0ff,0x223355,.9));
@@ -135,12 +159,12 @@ var MDEF={
   snowman:{l:'雪だるま',s:.5},gingerman:{l:'ジンジャーマン(3D)',s:.5},gingerstar:{l:'星クッキー',s:.42},
   candycane:{l:'キャンディケイン',s:.55},bell:{l:'ベル',s:.46},giftbox:{l:'プレゼント箱',s:.4},
   bow:{l:'リボン',s:.48},stocking_red:{l:'靴下(赤)',s:.5},stocking_green:{l:'靴下(緑)',s:.5},
-  pinecone:{l:'松ぼっくり',s:.38},giftgreen:{l:'プレゼント箱(緑)',s:.4},holly:{l:'ヒイラギ',s:.5},snowflake:{l:'雪の結晶',s:.44},minitree:{l:'ミニツリー',s:.5}
+  pinecone:{l:'松ぼっくり',s:.38},giftgreen:{l:'プレゼント箱(緑)',s:.4},merry:{l:'メリークリスマス(金)',s:1.1},holly:{l:'ヒイラギ',s:.5},snowflake:{l:'雪の結晶',s:.44},minitree:{l:'ミニツリー',s:.5}
 };
-var MD={},gl=new THREE.GLTFLoader();
+var MD={},GOLD=[],gl=new THREE.GLTFLoader();
 function fixMat(m){
   if(m.map)m.map.encoding=THREE.LinearEncoding; /* 既存の飾りと同じ明るさにそろえる */
-  m.envMapIntensity=.6;m.needsUpdate=true;
+  m.envMapIntensity=.6;if(m.metalness>.5){m.envMapIntensity=1.5;GOLD.push(m);}m.needsUpdate=true;
 }
 function loadModel(key,ok,ng){
   var e=MD[key];
@@ -180,6 +204,13 @@ function setTopper(k){
 }
 tp.onchange=function(){setTopper(this.value);};
 setTopper('star');
+/* 最初に読み込む(ヒイラギなど)。終わったら「読み込み中」を消す */
+(function(){var ks=['holly','startopper','merry'],n=0,ld=document.getElementById('load'),lb=document.getElementById('lb');
+  function hide(){ld.classList.add('hide');setTimeout(function(){ld.remove();},700);}
+  function d(){n++;lb.style.width=(n/ks.length*100)+'%';if(n>=ks.length)hide();}
+  ks.forEach(function(k){loadModel(k,d,d);});setTimeout(hide,15000);})();
+document.getElementById('more').onclick=function(){uiEl2.classList.toggle('open');this.classList.toggle('on');};
+var uiEl2=document.getElementById('ui');
 
 /* ornaments */
 var placed=[];var tool='ball';var oc=document.getElementById('oc');
@@ -202,7 +233,7 @@ function makeOrn(local,out){
     var T=tool,key=T.slice(2),def=MDEF[key],me=MD[key];
     if(!me||!me.obj){
       say(def.l+'を読み込み中…ちょっと待ってね');
-      loadModel(key,function(){if(tool===T)makeOrn(local,out);},function(){say('モデルを読み込めなかったよ（modelsフォルダと一緒に公開したページで開いてね）');});
+      loadModel(key,function(){say('');if(tool===T)makeOrn(local,out);},function(){say('モデルを読み込めなかったよ（modelsフォルダと一緒に公開したページで開いてね）');});
       return null;
     }
     o=new THREE.Group();o.add(me.obj.clone(true));
@@ -357,7 +388,7 @@ szEl.oninput=function(){sz=+szEl.value;if(sel)sel.scale.setScalar(sel.userData.b
 /* UI */
 var btns=document.querySelectorAll('#tools [data-t]');
 function setTool(t){tool=t;btns.forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
-  var isM=t.indexOf('m:')===0,isG=t==='ginger';ms.value=isM?t.slice(2):(isG?'ginger':'');ms.classList.toggle('on',isM||isG);if(isM)loadModel(t.slice(2));
+  var isM=t.indexOf('m:')===0,isG=t==='ginger';ms.value=isM?t.slice(2):(isG?'ginger':'');ms.classList.toggle('on',isM||isG);if(isM){var kk=t.slice(2);if(MD[kk]&&MD[kk].obj)loadModel(kk);else{say(MDEF[kk].l+'を読み込み中…ちょっと待ってね');loadModel(kk,function(){if(tool===t)say('ツリーをタップして飾ろう');});}}
   document.getElementById('bulbbox').style.display=t==='bulb'?'flex':'none';
   if(t==='bulb')say('電球は「飾りの色」の色で置くよ。かたちは下のメニューで選べるよ');}
 btns.forEach(function(b){b.onclick=function(){setTool(b.dataset.t);};});
@@ -374,15 +405,20 @@ cv.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY};mov
 cv.addEventListener('pointermove',function(e){
   if(!down)return;var dx=e.clientX-down.x;moved+=Math.abs(dx)+Math.abs(e.clientY-down.y);down={x:e.clientX,y:e.clientY};
   if(mode===1){if(moved>6){setRay(e);var h=ray.intersectObjects(hits)[0];if(h)putLocal(sel,tree.worldToLocal(h.point.clone()));}return;}
-  if(!rec)tree.rotation.y+=dx*.01;
+  if(!rec&&!pinch)tree.rotation.y+=dx*.01;
 });
 cv.addEventListener('pointerup',function(e){
-  if(!down)return;down=null;if(moved>6||mode===1||finished)return;
+  if(!down)return;down=null;if(moved>6||mode===1||finished||pinch)return;
   setRay(e);var h=ray.intersectObjects(hits)[0],oh=ray.intersectObjects(placed,true)[0];
   if(oh&&(!h||oh.distance<=h.distance+.3)){var ob=oh.object;while(ob.parent&&ob.parent!==tree)ob=ob.parent;select(ob);return;}
   if(!h)return;
   var p=tree.worldToLocal(h.point.clone());makeOrn(p,null);
 });
+var pinch=false,pd=0;
+function td(e){var a=e.touches[0],b=e.touches[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
+cv.addEventListener('touchstart',function(e){if(e.touches.length===2){pinch=true;pd=td(e);}},{passive:true});
+cv.addEventListener('touchmove',function(e){if(e.touches.length===2){var d=td(e);cam.position.z=Math.max(3.5,Math.min(14,cam.position.z*pd/d));pd=d;}},{passive:true});
+cv.addEventListener('touchend',function(e){if(!e.touches.length)setTimeout(function(){pinch=false;},80);},{passive:true});
 cv.addEventListener('wheel',function(e){e.preventDefault();cam.position.z=Math.max(3.5,Math.min(14,cam.position.z+e.deltaY*.006));},{passive:false});
 
 function resize(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;
@@ -392,8 +428,8 @@ addEventListener('resize',resize);resize();
 
 /* ===== 冬の山小屋の背景(完成したときだけ表示) ===== */
 var BG=new THREE.Group();BG.visible=false;S.add(BG);
-var gMtn=new THREE.Group(),gHome=new THREE.Group(),gPine=new THREE.Group(),gMound=new THREE.Group(),gForest=new THREE.Group(),gCustom=new THREE.Group(),cur=BG;
-[gMtn,gHome,gPine,gMound,gForest,gCustom].forEach(function(g){BG.add(g);});
+var gMtn=new THREE.Group(),gHome=new THREE.Group(),gPine=new THREE.Group(),gMound=new THREE.Group(),gForest=new THREE.Group(),gCustom=new THREE.Group(),gDio=new THREE.Group(),cur=BG;
+[gMtn,gHome,gPine,gMound,gForest,gCustom,gDio].forEach(function(g){BG.add(g);});
 function LM(c,e){return new THREE.MeshLambertMaterial({color:c,flatShading:true,emissive:e||0x000000});}
 function add(g,m,x,y,z,o){var q=new THREE.Mesh(g,m);q.position.set(x,y,z);if(o)for(var k in o)q.rotation[k]=o[k];cur.add(q);return q;}
 /* 山 */
@@ -449,6 +485,10 @@ loadModel('holly',function(o){
   var g=new THREE.Group();g.add(o.clone(true));g.scale.setScalar(1.1);g.position.set(CX-.7,1.5,CZ+1.78);gHome.add(g);
 });
 }
+/* 冬の夜のジオラマ(GLB) */
+var dioOn=false;function loadDio(){if(dioOn)return;dioOn=true;say('ジオラマを読み込み中…ちょっと待ってね');
+loadModel('diorama',function(o){var g=new THREE.Group();g.add(o.clone(true));g.scale.setScalar(16/MD.diorama.ext);g.position.set(0,0,-9.5);
+  var bb=new THREE.Box3().setFromObject(g);g.position.y=.02-bb.min.y;gDio.add(g);say('');},function(){dioOn=false;say('ジオラマを読み込めなかったよ（modelsフォルダと一緒に公開してね）');});}
 /* ふる雪 */
 var NF=450,fpos=new Float32Array(NF*3),fv=[];
 for(var i=0;i<NF;i++){fpos[i*3]=Math.random()*40-20;fpos[i*3+1]=Math.random()*12;fpos[i*3+2]=Math.random()*26-16;fv.push(.5+Math.random()*.8);}
@@ -460,11 +500,11 @@ function fall(dt,t){
   fg.attributes.position.needsUpdate=true;
   var d=BG.userData.doll;if(d)d.position.y=-.2+Math.abs(Math.sin(t*2))*.04;
 }
-var bgMode='cabin';
-function applyBG(){gMtn.visible=gPine.visible=gMound.visible=bgMode!=='custom';gHome.visible=bgMode==='cabin';gForest.visible=bgMode==='forest';gCustom.visible=bgMode==='custom';}
-document.getElementById('bgsel').onchange=function(){bgMode=this.value;applyBG();if(finished&&bgMode==='cabin')loadScenery();};
+var bgMode='diorama';
+function applyBG(){gMtn.visible=gPine.visible=gMound.visible=bgMode==='cabin'||bgMode==='forest';gDio.visible=bgMode==='diorama';gHome.visible=bgMode==='cabin';gForest.visible=bgMode==='forest';gCustom.visible=bgMode==='custom';}
+document.getElementById('bgsel').onchange=function(){bgMode=this.value;applyBG();if(finished&&bgMode==='cabin')loadScenery();if(finished&&bgMode==='diorama')loadDio();};
 function setScenery(on){
-  if(on&&bgMode==='cabin')loadScenery();BG.visible=on;applyBG();flakes.visible=on;snow.scale.setScalar(on?4:1);
+  if(on&&bgMode==='cabin')loadScenery();if(on&&bgMode==='diorama')loadDio();BG.visible=on;applyBG();flakes.visible=on;snow.scale.setScalar(on?4:1);
   S.fog.near=on?16:10;S.fog.far=on?70:22;cam.far=120;cam.updateProjectionMatrix();
 }
 
@@ -476,7 +516,7 @@ var clk=new THREE.Clock(),LW=Math.PI; /* 8秒でちょうど4周期＝ムービ�
   var dt=Math.min(t-pt,.1);pt=t;
   if(finished){var dr=dt*SPIN;tree.rotation.y+=dr;if(rec&&!rec.stopping){rec.acc+=dr;if(rec.acc>=Math.PI*2){tree.rotation.y=rec.start+Math.PI*2;rec.stopping=true;rec.mr.stop();}}}
   bulbs=bulbs.filter(function(b){return b.m.parent;});bulbs.forEach(function(b){b.m.material.color.copy(b.base).multiplyScalar(.8+.3*Math.sin(t*LW+b.i));});
-  fall(dt,t);R.render(S,cam);requestAnimationFrame(loop);
+  GOLD.forEach(function(m,i){m.envMapIntensity=1.4+.6*Math.sin(t*2.2+i*1.7);});fall(dt,t);R.render(S,cam);requestAnimationFrame(loop);
 })();
 })();
 </script>
