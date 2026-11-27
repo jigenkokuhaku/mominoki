@@ -167,7 +167,7 @@ var ms=document.getElementById('msel'),tp=document.getElementById('tp');
 })();
 ms.onchange=function(){if(this.value)setTool('m:'+this.value);};
 /* てっぺんの飾り */
-var topM=null,TOPS={star:['startopper',.62,4.24],bow:['bow',.72,4.34,1],angel:['angel',.7,4.2]}; /* [モデル,大きさ,高さ(下端。リボンだけ結び目の中心),リボン印] */
+var topM=null,TOPS={star:['startopper',.62,4.31],bow:['bow',.72,4.34,1],angel:['angel',.7,4.2]}; /* [モデル,大きさ,高さ(下端。リボンだけ結び目の中心),リボン印] */
 function setTopper(k){
   if(topM){tree.remove(topM);topM=null;}
   if(k==='simple'||!TOPS[k]){top.visible=true;return;}
@@ -176,7 +176,7 @@ function setTopper(k){
     if(tp.value!==k)return;
     if(topM){tree.remove(topM);topM=null;}
     var g=new THREE.Group();g.add(src.clone(true));g.scale.setScalar(TOPS[k][1]);
-    g.position.y=0;var bb=new THREE.Box3().setFromObject(g);g.position.y=TOPS[k][3]?TOPS[k][2]-(bb.min.y+bb.max.y)/2:TOPS[k][2]-bb.min.y;
+    g.position.y=0;var bb=new THREE.Box3().setFromObject(g);g.position.y=TOPS[k][3]?TOPS[k][2]-(bb.min.y+bb.max.y)/2:TOPS[k][2]-bb.min.y;if(k==='star'){g.position.x=-.01;g.position.z=.03;} /* ツリーの先の実際の位置に合わせる */
     topM=g;tree.add(g);
   },function(){if(tp.value===k)top.visible=true;});
 }
@@ -242,19 +242,34 @@ function makeBulb(){
   var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c.clone()}));
   bulbs.push({m:m,base:c,i:Math.random()*9});return m;
 }
+var tinselGeo=null;
 function buildTinsel(g,y){
   while(g.children.length)g.remove(g.children[0]);
-  var base=new THREE.Color(oc.value),R=radiusAt(y)+.14,pts=[],i;
+  var base=new THREE.Color(oc.value),R=radiusAt(y)+.15,pts=[],i;
   for(i=0;i<120;i++){var a=i/120*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*R,Math.sin(a*5)*.09,Math.sin(a)*R));}
   var cu=new THREE.CatmullRomCurve3(pts,true);
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(cu,160,.04,6,true),new THREE.MeshPhongMaterial({color:base,shininess:120,specular:0xffffff})));
-  var n=900,pos=new Float32Array(n*6),col=new Float32Array(n*6),pal=[base,new THREE.Color(0xffffff),base.clone().offsetHSL(0,0,.2)];
+  /* 軸：細くして、毛に埋もれる色（少し暗め）にする */
+  var coreCol=base.clone().multiplyScalar(.6);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(cu,160,.012,5,true),new THREE.MeshPhongMaterial({color:coreCol,shininess:30})));
+  /* ふさふさ：細い毛を軸のまわり全方向に大量に生やす */
+  if(!tinselGeo){tinselGeo=new THREE.CylinderGeometry(.005,.013,1,5,1);tinselGeo.translate(0,.5,0);}
+  var n=4200,im=new THREE.InstancedMesh(tinselGeo,new THREE.MeshPhongMaterial({color:0xffffff,shininess:90,specular:0xffffff}),n);
+  var pal=[base,new THREE.Color(0xffffff),base.clone().offsetHSL(0,0,.22),base.clone().offsetHSL(0,0,-.08)];
+  var up=new THREE.Vector3(0,1,0),T=new THREE.Vector3(),N=new THREE.Vector3(),B=new THREE.Vector3(),P=new THREE.Vector3(),D=new THREE.Vector3();
+  var dm=new THREE.Object3D(),q=new THREE.Quaternion();
   for(i=0;i<n;i++){
-    var qq=cu.getPoint(Math.random()),d=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(.09+Math.random()*.08),c=pal[i%3];
-    pos.set([qq.x,qq.y,qq.z,qq.x+d.x,qq.y+d.y,qq.z+d.z],i*6);col.set([c.r,c.g,c.b,c.r,c.g,c.b],i*6);
+    var t=Math.random();cu.getPointAt(t,P);cu.getTangentAt(t,T);
+    N.crossVectors(T,up).normalize();B.crossVectors(T,N).normalize();
+    var ang=Math.random()*Math.PI*2,tilt=(Math.random()-.5)*.7;
+    D.set(0,0,0).addScaledVector(N,Math.cos(ang)).addScaledVector(B,Math.sin(ang)).addScaledVector(T,tilt).normalize();
+    var len=.11+Math.random()*.10;
+    q.setFromUnitVectors(up,D);
+    dm.position.copy(P);dm.quaternion.copy(q);dm.scale.set(1,len,1);dm.updateMatrix();
+    im.setMatrixAt(i,dm.matrix);im.setColorAt(i,pal[i%4]);
   }
-  var gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));gm.setAttribute('color',new THREE.BufferAttribute(col,3));
-  g.add(new THREE.LineSegments(gm,new THREE.LineBasicMaterial({vertexColors:true})));
+  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;
+  im.frustumCulled=false;
+  g.add(im);
 }
 document.getElementById('strand').onchange=function(){var v=this.checked;lights.forEach(function(l){l.m.visible=v;});};
 
