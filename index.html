@@ -416,8 +416,8 @@ function save(blob,name){var a=document.createElement('a');a.href=URL.createObje
 function shot(){
   sfx('shot');
   if(selBox)selBox.visible=false;
-  R.render(S,cam);
-  cv.toBlob(function(b){if(selBox)selBox.visible=true;if(b){save(b,'momi-no-ki-kazarou.png');say('スクショを保存したよ');}});
+  capturing=true;drawAll();
+  cv.toBlob(function(b){if(selBox)selBox.visible=true;if(b){save(b,'momi-no-ki-kazarou.png');say('スクショを保存したよ');}});capturing=false;
 }
 document.getElementById('shot').onclick=shot;document.getElementById('shot2').onclick=shot;
 document.getElementById('del').onclick=function(){if(!sel)return;sfx('del');var i=placed.indexOf(sel);if(i>=0)placed.splice(i,1);tree.remove(sel);deselect();};
@@ -515,8 +515,33 @@ cv.addEventListener('touchmove',function(e){if(e.touches.length===2){var d=td(e)
 cv.addEventListener('touchend',function(e){if(!e.touches.length)setTimeout(function(){pinch=false;},80);},{passive:true});
 cv.addEventListener('wheel',function(e){e.preventDefault();cam.position.z=Math.max(3.5,Math.min(14,cam.position.z+e.deltaY*.006));},{passive:false});
 
+/* ===== 撮影用タイトル(スクショ・ムービーに焼き込む。完成表示中と撮影中だけ出る) ===== */
+var capturing=false,HS=new THREE.Scene(),hcam=new THREE.OrthographicCamera(0,1,1,0,-1,1);
+var tcv=document.createElement('canvas');tcv.width=640;tcv.height=400;
+var ttexH=new THREE.CanvasTexture(tcv);
+var tmesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:ttexH,transparent:true,depthTest:false,depthWrite:false}));
+HS.add(tmesh);
+function drawTitle(){
+  var x=tcv.getContext('2d');x.clearRect(0,0,640,400);
+  var ff='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif';
+  x.textBaseline='top';x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=14;x.shadowOffsetY=3;
+  x.fillStyle='#ffd666';x.font='700 140px '+ff;x.fillText('もみの木',14,0);x.fillText('飾ろう',14,138);
+  x.fillStyle='#f4efe4';x.font='700 50px '+ff;x.fillText('\u2015 Mominoki \u2015',20,302);
+  ttexH.needsUpdate=true;
+}
+drawTitle();
+if(document.fonts&&document.fonts.load){document.fonts.load('700 100px "Zen Maru Gothic"','もみの木飾ろう Mominoki').then(drawTitle).catch(function(){});}
+function layoutTitle(w,h){
+  hcam.right=w;hcam.top=h;hcam.updateProjectionMatrix();
+  var bw=Math.min(w*.4,h*.42),bh=bw*400/640,m=12;
+  tmesh.scale.set(bw,bh,1);tmesh.position.set(m+bw/2,h-30-bh/2,0);
+}
+function drawAll(){
+  R.render(S,cam);
+  if(finished||capturing||rec){R.autoClear=false;R.clearDepth();R.render(HS,hcam);R.autoClear=true;}
+}
 function resize(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;
-  cam.position.z=w/h<.8?11:8;cam.updateProjectionMatrix();}
+  cam.position.z=w/h<.8?11:8;cam.updateProjectionMatrix();layoutTitle(w,h);}
 addEventListener('resize',resize);resize();
 
 
@@ -616,7 +641,7 @@ var clk=new THREE.Clock(),LW=Math.PI; /* 8秒でちょうど4周期＝ムービ�
   var dt=Math.min(t-pt,.1);pt=t;
   if(finished){var dr=dt*SPIN;tree.rotation.y+=dr;if(rec&&!rec.stopping){rec.acc+=dr;if(rec.acc>=Math.PI*2){tree.rotation.y=rec.start+Math.PI*2;rec.stopping=true;rec.mr.stop();}}}
   bulbs=bulbs.filter(function(b){return b.m.parent;});bulbs.forEach(function(b){b.m.material.color.copy(b.base).multiplyScalar(.8+.3*Math.sin(t*LW+b.i));});
-  GOLD.forEach(function(m,i){m.envMapIntensity=1.4+.6*Math.sin(t*2.2+i*1.7);});fall(dt,t);R.render(S,cam);requestAnimationFrame(loop);
+  GOLD.forEach(function(m,i){m.envMapIntensity=1.4+.6*Math.sin(t*2.2+i*1.7);});fall(dt,t);drawAll();requestAnimationFrame(loop);
 })();
 })();
 </script>
