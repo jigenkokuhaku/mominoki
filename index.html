@@ -57,7 +57,7 @@ input[type=range]{width:90px}
 (function(){
 var cv=document.getElementById('c');
 var R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));
 var S=new THREE.Scene();S.background=new THREE.Color(0x0d1630);S.fog=new THREE.Fog(0x0d1630,10,22);
 var cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.set(0,2.7,8);cam.lookAt(0,2,0);
 S.add(new THREE.HemisphereLight(0xbcd0ff,0x223355,.9));
@@ -399,7 +399,6 @@ var win=LM(0xffd27a,0xffb347);
 add(new THREE.BoxGeometry(.9,.8,.1),win,CX+1.1,1.2,CZ+1.65);
 add(new THREE.BoxGeometry(.9,.8,.1),win,CX-1.45,1.4,CZ+1.65);
 add(new THREE.BoxGeometry(1.1,.12,.2),snowM,CX+1.1,.74,CZ+1.7);
-var wl=new THREE.PointLight(0xffb347,.9,9);wl.position.set(CX,1.3,CZ+3);BG.add(wl);
 /* 小さなモミの木 */
 function pine(x,z,s){
   add(new THREE.CylinderGeometry(.12*s,.15*s,.5*s,6),wood,x,.05+.25*s,z);
@@ -413,6 +412,7 @@ function pine(x,z,s){
   var q=add(new THREE.SphereGeometry(1,16,10),snowM,m[0],-.2,m[1]);q.scale.set(m[2]*1.6,m[2]*.5,m[2]);
 });
 /* 3D素材(人形・プレゼント・ヒイラギ) */
+var scenLoaded=false;function loadScenery(){if(scenLoaded)return;scenLoaded=true;
 loadModel('doll',function(o){
   var g=new THREE.Group();g.add(o);g.scale.setScalar(1.5);g.position.set(3.1,-.2,2.6);g.rotation.y=-.5;BG.add(g);BG.userData.doll=g;
 });
@@ -422,8 +422,9 @@ loadModel('giftgreen',function(o){
 loadModel('holly',function(o){
   var g=new THREE.Group();g.add(o.clone(true));g.scale.setScalar(1.1);g.position.set(CX-.7,1.5,CZ+1.78);BG.add(g);
 });
+}
 /* ふる雪 */
-var NF=900,fp=new Float32Array(NF*3),fv=[];
+var NF=450,fp=new Float32Array(NF*3),fv=[];
 for(var i=0;i<NF;i++){fp[i*3]=Math.random()*40-20;fp[i*3+1]=Math.random()*12;fp[i*3+2]=Math.random()*26-16;fv.push(.5+Math.random()*.8);}
 var fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(fp,3));
 var flakes=new THREE.Points(fg,new THREE.PointsMaterial({color:0xffffff,size:.13,fog:false}));flakes.visible=false;flakes.frustumCulled=false;S.add(flakes);
@@ -434,7 +435,7 @@ function fall(dt,t){
   var d=BG.userData.doll;if(d)d.position.y=-.2+Math.abs(Math.sin(t*2))*.04;
 }
 function setScenery(on){
-  BG.visible=on;flakes.visible=on;snow.scale.setScalar(on?4:1);
+  if(on)loadScenery();BG.visible=on;flakes.visible=on;snow.scale.setScalar(on?4:1);
   S.fog.near=on?16:10;S.fog.far=on?70:22;cam.far=120;cam.updateProjectionMatrix();
 }
 
@@ -442,7 +443,7 @@ var clk=new THREE.Clock(),LW=Math.PI; /* 8秒でちょうど4周期＝ムービ�
 (function loop(){
   var t=clk.getElapsedTime();
   lights.forEach(function(l,i){var k=.55+.45*Math.sin(t*LW+i*.9);l.m.material.color.copy(l.base).multiplyScalar(k+.2);});
-  top.rotation.y=t*Math.PI/4;if(topM)topM.rotation.y=top.rotation.y;if(selBox)selBox.update();
+  top.rotation.y=0;if(topM)topM.rotation.y=0;if(selBox)selBox.update();
   var dt=Math.min(t-pt,.1);pt=t;
   if(finished){var dr=dt*SPIN;tree.rotation.y+=dr;if(rec&&!rec.stopping){rec.acc+=dr;if(rec.acc>=Math.PI*2){tree.rotation.y=rec.start+Math.PI*2;rec.stopping=true;rec.mr.stop();}}}
   bulbs=bulbs.filter(function(b){return b.m.parent;});bulbs.forEach(function(b){b.m.material.color.copy(b.base).multiplyScalar(.8+.3*Math.sin(t*LW+b.i));});
