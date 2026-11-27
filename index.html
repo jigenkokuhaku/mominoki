@@ -167,7 +167,7 @@ var ms=document.getElementById('msel'),tp=document.getElementById('tp');
 })();
 ms.onchange=function(){if(this.value)setTool('m:'+this.value);};
 /* てっぺんの飾り */
-var topM=null,TOPS={star:['startopper',.62,4.1],bow:['bow',.72,4.4,1],angel:['angel',.7,4.08]}; /* [モデル,大きさ,高さ(下端。リボンだけ結び目の中心),リボン印] */
+var topM=null,TOPS={star:['startopper',.62,4.24],bow:['bow',.72,4.34,1],angel:['angel',.7,4.2]}; /* [モデル,大きさ,高さ(下端。リボンだけ結び目の中心),リボン印] */
 function setTopper(k){
   if(topM){tree.remove(topM);topM=null;}
   if(k==='simple'||!TOPS[k]){top.visible=true;return;}
