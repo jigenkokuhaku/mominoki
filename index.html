@@ -171,7 +171,7 @@ function loadModel(key,ok,ng){
   if(e&&e.obj){if(ok)ok(e.obj);return;}
   if(e&&e.cbs){e.cbs.push([ok,ng]);return;}
   e=MD[key]={cbs:[[ok,ng]]};
-  (function(u,a,b,c){gl.load(u[0],a,b,function(){gl.load(u[1],a,b,c);});})(['models/'+key+'.glb',key+'.glb'],function(g){
+  (function(u,a,b,c){gl.load(u[0],a,b,function(){gl.load(u[1],a,b,c);});})([key+'.glb','models/'+key+'.glb'],function(g){
     var o=g.scene;
     o.traverse(function(n){if(n.isMesh){(Array.isArray(n.material)?n.material:[n.material]).forEach(fixMat);}});
     var bb=new THREE.Box3().setFromObject(o),v=new THREE.Vector3();bb.getSize(v);
