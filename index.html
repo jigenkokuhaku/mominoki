@@ -27,9 +27,8 @@ button:active{transform:scale(.94)}
 #tools button{flex:0 0 auto;white-space:nowrap}
 button.on,select.on{background:linear-gradient(135deg,#ffe08a,#ffb347);color:#2a1d00;border-color:transparent;box-shadow:0 0 14px rgba(255,200,90,.45)}
 #more{background:rgba(255,255,255,.16)}
-#acts{width:100%;justify-content:center;gap:10px}#acts button{flex:1 1 0;max-width:200px}#acts #snd,#acts #bgmb,#acts #snowb{flex:0 0 auto;max-width:none;padding:6px 14px}
 #done{flex-wrap:wrap}#done button{flex:1 1 auto}
-#ui:not(.open)>.g:not(#tools):not(#acts):not(#fbox):not(#bulbbox){display:none}
+#ui:not(.open)>.g:not(#tools):not(#fbox):not(#bulbbox){display:none}
 #msg{top:calc(12px + env(safe-area-inset-top,0px));display:flex;justify-content:center;padding:0 14px}
 #msg:empty{display:none}
 #msg:not(:empty){width:max-content;max-width:calc(100% - 28px);margin:0 auto;background:rgba(12,20,46,.68);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,207,92,.35);border-radius:999px;padding:8px 16px;font-size:13px;line-height:1.5}
@@ -47,7 +46,26 @@ button{white-space:nowrap}
 input[type=file]{max-width:200px}
 button.sw{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;flex:0 0 auto!important}
 #done{align-items:center}
-@media (max-width:600px){#acts{gap:6px}#acts button{padding:6px 10px}#acts #shot{flex:1 1 0}}
+
+/* ===== 小さめUI・左右の縦ボタン・案内文の自動フェード ===== */
+.side{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;z-index:3}
+#sideL{left:calc(6px + env(safe-area-inset-left,0px))}
+#sideR{right:calc(6px + env(safe-area-inset-right,0px))}
+.side button{width:46px;height:46px;min-height:0;padding:2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9px;line-height:1.1;font-weight:700;background:rgba(12,20,46,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.side button i{font-style:normal;font-size:17px;line-height:1}
+.side button.on{background:linear-gradient(135deg,#ffe08a,#ffb347);color:#2a1d00;border-color:transparent;box-shadow:0 0 12px rgba(255,200,90,.45)}
+body.fin .side{display:none}
+#ui button,#ui select,#done button,#done select{min-height:32px;font-size:12px;padding:4px 11px}
+#ui .g,#done .g{font-size:11.5px;gap:5px}
+#ui,#done{padding:8px 10px;gap:6px 10px}
+#ui input[type=range]{width:78px}
+#ui input[type=color]{width:30px;height:28px}
+#ui input[type=file]{max-width:150px;font-size:11px}
+#tools{gap:5px}
+#msg{transition:opacity .7s;top:calc(24px + env(safe-area-inset-top,0px))}
+#msg:not(:empty){font-size:11px;padding:5px 12px;line-height:1.4}
+#msg.fade{opacity:0}
+@media (min-width:601px){#msg{top:calc(12px + env(safe-area-inset-top,0px))}.side{top:calc(44px + env(safe-area-inset-top,0px))}}
 </style>
 </head>
 <body>
@@ -55,8 +73,19 @@ button.sw{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border
 <div id="load"><div class="ring"></div><p>ヒイラギを読み込み中…ちょっと待ってね</p><div class="bar"><i id="lb"></i></div></div>
 <div id="credit">♪ O Tannenbaum / matthewmikemusic (Pixabay)</div>
 <div id="msg">ツールを選んでツリーをタップ。飾りをタップすると選べて、大きさを変えられるよ</div>
+<div class="side" id="sideL">
+  <button id="shot" title="スクショ"><i>📷</i>スクショ</button>
+  <button id="finish" class="on" title="完成"><i>🎄</i>完成</button>
+  <button id="snd" title="効果音"><i>🔊</i>効果音</button>
+  <button id="bgmb" title="音楽"><i>🎵</i>音楽</button>
+  <button id="snowb" class="on" title="雪"><i>❄</i>雪</button>
+</div>
+<div class="side" id="sideR">
+  <button id="del" title="選んだものを消す"><i>✂️</i>消す</button>
+  <button id="undo" title="1つ戻す"><i>↩️</i>戻す</button>
+  <button id="clear" title="全部消す"><i>🗑️</i>全消し</button>
+</div>
 <div id="ui">
-  <div class="g" id="acts"><button id="shot">📷 スクショ</button><button id="finish" class="on">🎄 完成</button><button id="snd" title="効果音">🔊</button><button id="bgmb" title="BGM">🎵</button><button id="snowb" class="on" title="雪">❄</button></div>
   <div class="g" id="tools">
     <button id="more">🎁 飾りを選ぶ</button>
     <button data-t="ball" class="on">玉</button>
@@ -66,9 +95,6 @@ button.sw{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border
     <button data-t="photo">写真</button>
     <button data-t="m:merry">✨ メリクリ</button>
     <button id="fine">詳細移動</button>
-    <button id="del">選んだものを消す</button>
-    <button id="undo">1つ戻す</button>
-    <button id="clear">全部消す</button>
   </div>
   <div class="g">飾りの色<input type="color" id="oc" value="#e84a5f"></div>
   <div class="g">3Dかざり<select id="msel"></select></div>
@@ -226,7 +252,9 @@ var uiEl2=document.getElementById('ui');
 /* ornaments */
 var placed=[];var tool='ball';var oc=document.getElementById('oc');
 var msg=document.getElementById('msg');
-function say(s){msg.textContent=s;}
+var mt=0;function say(s,ms){msg.textContent=s;msg.classList.remove('fade');clearTimeout(mt);if(s)mt=setTimeout(function(){msg.classList.add('fade');},ms||5000);}
+function hideMsg(){clearTimeout(mt);msg.classList.add('fade');}
+clearTimeout(mt);mt=setTimeout(function(){msg.classList.add('fade');},9000); /* 最初の案内は9秒で消える */
 /* 簡単な効果音(音声ファイルなし・WebAudioで合成) */
 var AC=null,sndOn=true;
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
@@ -244,7 +272,7 @@ function bgmStart(){if(bgm||!bgmOn)return;try{bgm=new Audio('bgm.mp3');bgm.loop=
 document.addEventListener('pointerdown',bgmStart);
 bgmBtn.onclick=function(e){e.stopPropagation();bgmOn=!bgmOn;bgmBtn.classList.toggle('on',bgmOn);bgmBtn.style.opacity=bgmOn?'1':'.5';if(bgmOn){if(bgm){bgm.play().catch(function(){});}else bgmStart();}else if(bgm)bgm.pause();};
 bgmBtn.classList.add('on');
-document.getElementById('snd').onclick=function(){sndOn=!sndOn;this.textContent=sndOn?'🔊':'🔇';if(sndOn)sfx('tick');};
+document.getElementById('snd').onclick=function(){sndOn=!sndOn;this.querySelector('i').textContent=sndOn?'🔊':'🔇';if(sndOn)sfx('tick');};
 var bg=new THREE.SphereGeometry(.17,20,20),sg2=new THREE.OctahedronGeometry(.2);
 function makeOrn(local,out){
   var o;
@@ -275,7 +303,7 @@ function makeOrn(local,out){
   o.userData.b=o.scale.x;o.userData.k=tool;o.scale.setScalar(o.userData.b*sz);
   putLocal(o,local);
   
-  tree.add(o);placed.push(o);select(o);sfx('place');return o;
+  tree.add(o);placed.push(o);select(o);sfx('place');if(placed.length===1)hideMsg();return o;
 }
 
 /* put / bulbs / tinsel */
@@ -348,6 +376,8 @@ FK.forEach(function(k){document.getElementById(k).oninput=function(){if(sel&&sel
 fp.onclick=function(){fineOn=!fineOn;fp.classList.toggle('on',fineOn);syncFine();say(fineOn?'詳細移動：飾りを選んで、スライダーで細かく動かせるよ':'タップで吸着して置くモードに戻したよ');};
 
 /* finish / capture */
+var hidden=false,credit=document.getElementById('credit');
+function toggleDone(){hidden=!hidden;doneEl.style.display=hidden?'none':'flex';credit.style.display=hidden?'none':'';if(hidden)say('');else say('もう一度タップでメニューを隠せるよ',3000);} /* 撮影用：背景とツリーだけにする */
 var finished=false,rec=null,pt=0,SPIN=Math.PI*2/8,uiEl=document.getElementById('ui'),doneEl=document.getElementById('done');
 function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
 function shot(){
@@ -358,8 +388,8 @@ function shot(){
 }
 document.getElementById('shot').onclick=shot;document.getElementById('shot2').onclick=shot;
 document.getElementById('del').onclick=function(){if(!sel)return;sfx('del');var i=placed.indexOf(sel);if(i>=0)placed.splice(i,1);tree.remove(sel);deselect();};
-document.getElementById('finish').onclick=function(){finished=true;sfx('done');uiEl.style.display='none';doneEl.style.display='flex';say('完成！ゆっくり回るよ');try{deselect();setScenery(true);}catch(e){say('エラー: '+e.message);}};
-document.getElementById('back').onclick=function(){if(rec)return;sfx('back');finished=false;setScenery(false);doneEl.style.display='none';uiEl.style.display='flex';say('編集に戻ったよ');};
+document.getElementById('finish').onclick=function(){finished=true;sfx('done');uiEl.style.display='none';doneEl.style.display='flex';document.body.classList.add('fin');hidden=false;credit.style.display='';say('完成！ゆっくり回るよ。画面をタップするとメニューを隠せるよ',6000);try{deselect();setScenery(true);}catch(e){say('エラー: '+e.message);}};
+document.getElementById('back').onclick=function(){if(rec)return;sfx('back');finished=false;setScenery(false);doneEl.style.display='none';uiEl.style.display='flex';document.body.classList.remove('fin');hidden=false;credit.style.display='';say('編集に戻ったよ');};
 document.getElementById('xpost').onclick=function(){window.open('https://x.com/intent/post?text='+encodeURIComponent('ツリー作ったよ🎄 もみの木飾ろう')+'&url='+encodeURIComponent(location.href.split('#')[0]),'_blank');};
 document.getElementById('rec').onclick=function(){
   if(rec)return;
@@ -438,7 +468,7 @@ cv.addEventListener('pointermove',function(e){
   if(!rec&&!pinch)tree.rotation.y+=dx*.01;
 });
 cv.addEventListener('pointerup',function(e){
-  if(!down)return;down=null;if(moved>6||mode===1||finished||pinch)return;
+  if(!down)return;down=null;if(finished&&moved<=6&&!pinch){toggleDone();return;}if(moved>6||mode===1||finished||pinch)return;
   setRay(e);var h=ray.intersectObjects(hits)[0],oh=ray.intersectObjects(placed,true)[0];
   if(oh&&(!h||oh.distance<=h.distance+.3)){var ob=oh.object;while(ob.parent&&ob.parent!==tree)ob=ob.parent;select(ob);return;}
   if(!h)return;
